@@ -64,38 +64,16 @@
         <strong class="stat-value" id="statStar">0</strong>
         <span class="stat-sub">优质画稿资料库</span>
       </div>
-      <div class="stat-card">
-        <span class="stat-label">进行中</span>
-        <strong class="stat-value" id="statDoing">0</strong>
-        <span class="stat-sub">待跟进稿件</span>
-      </div>
     </section>
 
-    <section class="toolbar">
+    <section class="toolbar toolbar-search-only">
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5.5 12.5L21 21"/></svg>
         </span>
-        <input type="search" id="searchInput" placeholder="搜索画手昵称 / ID / 平台 / 进度 / 备注 / 金额 / 日期…" autocomplete="off">
+        <input type="search" id="searchInput" placeholder="搜索约稿记录" autocomplete="off">
         <button class="search-clear" id="searchClear" hidden aria-label="清空搜索">✕</button>
       </div>
-
-      <div class="chips" id="starFilter" role="group" aria-label="星标筛选">
-        <button class="chip active" data-filter="all">全部订单</button>
-        <button class="chip" data-filter="starred"><span class="chip-star">★</span> 星标收藏</button>
-      </div>
-
-      <select id="progressFilter" class="select" aria-label="按进度筛选">
-        <option value="">全部进度</option>
-      </select>
-
-      <select id="sortSelect" class="select" aria-label="排序方式">
-        <option value="date-desc">时间：最新优先</option>
-        <option value="date-asc">时间：最早优先</option>
-        <option value="price-desc">金额：从高到低</option>
-        <option value="price-asc">金额：从低到高</option>
-        <option value="created-desc">录入：最近新增</option>
-      </select>
     </section>
 
     <section class="list-head">
@@ -181,60 +159,40 @@
 
     <form id="orderForm" class="modal-body" novalidate>
 
-      <fieldset class="field-group">
-        <legend>画手老师信息</legend>
-        <div class="grid-2">
-          <label class="field">
-            <span class="field-label">画手昵称 <b class="req">*</b></span>
-            <input type="text" id="fArtistName" placeholder="如：云间绘" autocomplete="off">
-          </label>
-          <label class="field">
-            <span class="field-label">画手 ID / 账号 <b class="req">*</b></span>
-            <input type="text" id="fArtistId" placeholder="平台唯一标识，如 MHS-88213" autocomplete="off">
-          </label>
-        </div>
-        <label class="field">
-          <span class="field-label">账号主页链接 <em>选填</em></span>
-          <input type="text" id="fArtistHome" placeholder="https://..." autocomplete="off">
+      <fieldset class="field-group field-group-primary">
+        <legend>约稿信息</legend>
+        <label class="field field-featured">
+          <span class="field-label">画手昵称 <b class="req">*</b></span>
+          <input type="text" id="fArtistName" placeholder="如：云间绘" autocomplete="off">
         </label>
-        <p class="field-hint">昵称与 ID 至少填写一项，用于精准对应每位合作画师，避免同名混淆。</p>
-      </fieldset>
-
-      <fieldset class="field-group">
-        <legend>订单信息</legend>
         <div class="grid-2">
-          <label class="field">
-            <span class="field-label">约稿平台 <b class="req">*</b></span>
-            <select id="fPlatform"></select>
-          </label>
-          <label class="field" id="fPlatformCustomWrap" hidden>
-            <span class="field-label">自定义平台名称 <b class="req">*</b></span>
-            <input type="text" id="fPlatformCustom" placeholder="请输入平台名称" autocomplete="off">
-          </label>
-        </div>
-
-        <div class="grid-2">
-          <label class="field">
+          <label class="field field-featured">
             <span class="field-label">约稿价格（元） <b class="req">*</b></span>
             <input type="number" id="fPrice" step="0.01" min="0" placeholder="0.00" autocomplete="off">
           </label>
-          <label class="field">
-            <span class="field-label">约稿时间 <b class="req">*</b></span>
+          <label class="field field-featured">
+            <span class="field-label">收稿时间 <b class="req">*</b></span>
             <input type="date" id="fDate">
           </label>
         </div>
-
-        <div class="grid-2">
-          <label class="field">
-            <span class="field-label">稿件当前进度 <b class="req">*</b></span>
-            <select id="fProgress"></select>
-          </label>
-          <label class="field" id="fProgressCustomWrap" hidden>
-            <span class="field-label">自定义进度 <b class="req">*</b></span>
-            <input type="text" id="fProgressCustom" placeholder="如：等待画师排期" autocomplete="off">
-          </label>
-        </div>
+        <label class="switch star-switch">
+          <input type="checkbox" id="fStarred">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span class="switch-text"><span class="switch-star">★</span> 标记为星标收藏（优质画稿）</span>
+        </label>
+        <p class="field-hint">只需填写昵称、价格和收稿时间，其余信息会自动补全，可在台账中随时修改。</p>
       </fieldset>
+
+      <!-- 非简化字段：保留在表单中但不展示，确保台账统计/筛选/导出等既有功能不受影响 -->
+      <div class="field-advanced" aria-hidden="true">
+        <input type="text" id="fArtistId" tabindex="-1">
+        <input type="text" id="fArtistHome" tabindex="-1">
+        <select id="fPlatform" tabindex="-1"></select>
+        <div id="fPlatformCustomWrap"><input type="text" id="fPlatformCustom" tabindex="-1"></div>
+        <select id="fProgress" tabindex="-1"></select>
+        <div id="fProgressCustomWrap"><input type="text" id="fProgressCustom" tabindex="-1"></div>
+        <textarea id="fNotes"></textarea>
+      </div>
 
       <fieldset class="field-group">
         <legend>稿件文件</legend>
@@ -249,19 +207,6 @@
         </div>
         <input type="file" id="fFiles" multiple hidden>
         <ul class="file-list" id="fileList"></ul>
-      </fieldset>
-
-      <fieldset class="field-group">
-        <legend>补充信息</legend>
-        <label class="field">
-          <span class="field-label">补充备注 <em>选填</em></span>
-          <textarea id="fNotes" rows="3" placeholder="约稿需求 / 画师风格 / 修改次数 / 交付期限 / 特殊要求 / 沟通记录…"></textarea>
-        </label>
-        <label class="switch">
-          <input type="checkbox" id="fStarred">
-          <span class="switch-track" aria-hidden="true"></span>
-          <span class="switch-text"><span class="switch-star">★</span> 标记为星标收藏（优质画稿）</span>
-        </label>
       </fieldset>
 
       <p class="form-error" id="formError" hidden></p>

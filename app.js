@@ -218,8 +218,8 @@
 
   function cacheDom() {
     [
-      'statCount', 'statTotal', 'statStar', 'statDoing',
-      'searchInput', 'searchClear', 'starFilter', 'progressFilter', 'sortSelect',
+      'statCount', 'statTotal', 'statStar',
+      'searchInput', 'searchClear',
       'listSummary', 'list', 'viewNav', 'viewLedger', 'viewFiles', 'navFileCount',
       'fileStatCount', 'fileStatSize', 'fileStatStar', 'fileStatOrders',
       'fileSearchInput', 'fileSearchClear', 'fileTypeFilter', 'fileSortSelect',
@@ -254,25 +254,6 @@
     });
     progressHtml.push('<option value="' + CUSTOM + '">其他（自定义输入）</option>');
     dom.fProgress.innerHTML = progressHtml.join('');
-
-    refreshProgressFilter();
-  }
-
-  function refreshProgressFilter() {
-    var options = Y.progressOptions();
-    var current = dom.progressFilter.value;
-    var html = ['<option value="">全部进度</option>'];
-    options.forEach(function (p) {
-      html.push('<option value="' + esc(p) + '">' + esc(p) + '</option>');
-    });
-    dom.progressFilter.innerHTML = html.join('');
-    if (options.indexOf(current) !== -1) {
-      dom.progressFilter.value = current;
-      state.progress = current;
-    } else {
-      state.progress = '';
-      dom.progressFilter.value = '';
-    }
   }
 
   function refreshUploadOrderSelect() {
@@ -294,7 +275,6 @@
     renderList();
     renderFileStats();
     renderFilesGrid();
-    refreshProgressFilter();
     refreshUploadOrderSelect();
     hydrateThumbs(document);
   }
@@ -304,7 +284,6 @@
     dom.statCount.textContent = s.count;
     dom.statTotal.textContent = '¥' + money(s.total);
     dom.statStar.textContent = s.starred;
-    dom.statDoing.textContent = s.doing;
   }
 
   function tagClass(progress) {
@@ -615,10 +594,14 @@
     } else {
       dom.orderForm.reset();
       dom.fDate.value = todayStr();
-      dom.fPlatform.value = '';
-      dom.fProgress.value = '';
+      // 非简化字段使用默认值，保存时自动补全，不打断用户填写
+      dom.fPlatform.value = Y.PLATFORMS[0] || '';
+      dom.fProgress.value = Y.PROGRESS[0] || '';
       dom.fPlatformCustom.value = '';
       dom.fProgressCustom.value = '';
+      dom.fArtistId.value = '';
+      dom.fArtistHome.value = '';
+      dom.fNotes.value = '';
       dom.fStarred.checked = false;
     }
     syncCustomVisibility();
@@ -658,24 +641,16 @@
   }
 
   function validate(data) {
-    if (!data.artistName && !data.artistId) {
-      return { msg: '请至少填写画手昵称或画手 ID，用于精准对应合作画师。', el: dom.fArtistName };
+    if (!data.artistName) {
+      return { msg: '请填写画手昵称。', el: dom.fArtistName };
     }
-    if (dom.fPlatform.value === CUSTOM && !data.platform) {
-      return { msg: '请填写自定义平台名称。', el: dom.fPlatformCustom };
-    }
-    if (!data.platform) return { msg: '请选择约稿平台。', el: dom.fPlatform };
     if (dom.fPrice.value === '' || dom.fPrice.value === null) {
       return { msg: '请填写约稿价格（可填 0）。', el: dom.fPrice };
     }
     if (Number(dom.fPrice.value) < 0 || isNaN(Number(dom.fPrice.value))) {
       return { msg: '约稿价格需为不小于 0 的数字。', el: dom.fPrice };
     }
-    if (!data.date) return { msg: '请选择约稿时间。', el: dom.fDate };
-    if (dom.fProgress.value === CUSTOM && !data.progress) {
-      return { msg: '请填写自定义稿件进度。', el: dom.fProgressCustom };
-    }
-    if (!data.progress) return { msg: '请选择稿件当前进度。', el: dom.fProgress };
+    if (!data.date) return { msg: '请选择收稿时间。', el: dom.fDate };
     return null;
   }
 
@@ -1269,8 +1244,6 @@
     state.sort = 'date-desc';
     dom.searchInput.value = state.search;
     dom.searchClear.hidden = !state.search;
-    dom.sortSelect.value = state.sort;
-    syncChips();
     render();
 
     var card = dom.list.querySelector('.card[data-id="' + recordId + '"]');
@@ -1501,7 +1474,6 @@
       if (act === 'reset-filter') {
         state.search = ''; state.starOnly = false; state.progress = '';
         dom.searchInput.value = ''; dom.searchClear.hidden = true;
-        syncChips();
         renderList();
         return;
       }
@@ -1586,24 +1558,6 @@
       dom.searchClear.hidden = true;
       renderList();
       dom.searchInput.focus();
-    });
-
-    dom.starFilter.addEventListener('click', function (e) {
-      var chip = e.target.closest('.chip');
-      if (!chip) return;
-      state.starOnly = chip.getAttribute('data-filter') === 'starred';
-      syncChips();
-      renderList();
-    });
-
-    dom.progressFilter.addEventListener('change', function () {
-      state.progress = dom.progressFilter.value;
-      renderList();
-    });
-
-    dom.sortSelect.addEventListener('change', function () {
-      state.sort = dom.sortSelect.value;
-      renderList();
     });
 
     // ------- 稿件库筛选 -------
@@ -1768,13 +1722,6 @@
     });
   }
 
-  function syncChips() {
-    Array.prototype.forEach.call(dom.starFilter.querySelectorAll('.chip'), function (chip) {
-      var isStar = chip.getAttribute('data-filter') === 'starred';
-      chip.classList.toggle('active', isStar === state.starOnly);
-    });
-  }
-
   /* ================= 启动 ================= */
 
   function bootFiles() {
@@ -1801,8 +1748,6 @@
     Y.load();
     fillSelects();
     bindEvents();
-    syncChips();
-    dom.sortSelect.value = state.sort;
     dom.fileSortSelect.value = state.fileSort;
     render();
     bootFiles().then(render);
